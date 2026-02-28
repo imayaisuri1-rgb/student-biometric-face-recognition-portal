@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - AegisBio</title>
+    <!-- We re-use style.css for variables and glass-panel utility -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="login-body">
+
+    <div class="login-container glass-panel">
+
+        <div class="login-left">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-expand"></i></div>
+                <h2>Aegis<span>Bio</span></h2>
+            </div>
+
+            <div class="welcome-text">
+                <h1>Student Portal</h1>
+                <p>Access your attendance, courses, and digital ID.</p>
+            </div>
+
+            <!-- Standard Login Form -->
+            <form class="login-form" id="standard-login">
+                <div class="input-group">
+                    <label for="student-id">Student ID</label>
+                    <div class="input-wrapper text-glow-focus">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="text" id="student-id" placeholder="e.g. SC-1024" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password / PIN</label>
+                    <div class="input-wrapper text-glow-focus">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <label class="remember-me">
+                        <input type="checkbox">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-password">Need help?</a>
+                </div>
+
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <button class="btn-biometric" id="btn-face-login">
+                <i class="fa-solid fa-face-viewfinder pulse"></i> Biometric Face Login
+            </button>
+        </div>
+
+        <div class="login-right">
+            <!-- Biometric Scanning UI overlay -->
+            <div class="biometric-login-ui" id="biometric-ui">
+                <div class="close-scan" id="close-scan"><i class="fa-solid fa-xmark"></i></div>
+                <div class="scan-instructions">
+                    <h3>Position your face in the frame</h3>
+                    <p>Ensure good lighting for fast recognition</p>
+                </div>
+
+                <div class="scan-frame-container">
+                    <!-- Scanner overlay elements (similar to dashboard) -->
+                    <div class="tracking-box" id="login-tracking-box">
+                        <div class="corner tl"></div>
+                        <div class="corner tr"></div>
+                        <div class="corner bl"></div>
+                        <div class="corner br"></div>
+                    </div>
+                    <div class="scan-line" id="login-scan-line"></div>
+
+                    <!-- We can use a camera placeholder or actual video element later -->
+                    <div class="camera-placeholder">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                </div>
+
+                <div class="scan-status" id="login-scan-status">
+                    Awaiting camera access...
+                </div>
+            </div>
+
+            <!-- Decorative Right Side (Visible when not scanning) -->
+            <div class="login-art" id="login-art">
+                <div class="art-content">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h3>Secure & Seamless</h3>
+                    <p>Next-generation campus security powered by AI facial recognition.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="login.js"></script>
+</body>
+
+</html>
