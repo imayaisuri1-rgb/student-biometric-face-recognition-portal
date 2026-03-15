@@ -1,70 +1,142 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const db = window.db;
     
-    // Simulate biometric scanning process continuously
-    const matchStatus = document.getElementById('match-status');
-    const matchedStudent = document.getElementById('matched-student');
-    const scannerFeed = document.querySelector('.scanner-feed');
-    const trackingBox = document.querySelector('.tracking-box');
+    // UI Elements
     const logList = document.querySelector('.log-list');
 
-    const students = [
-        { name: "Sarah Jenkins", id: "SC-2489", course: "Computer Science" },
-        { name: "Marcus Johnson", id: "SC-1102", course: "Business Admin" },
-        { name: "Emily Chen", id: "SC-3991", course: "Engineering" }
-    ];
+
 
     // Initialize Log
-    const initLogs = () => {
+    const initLogs = async (role, studentName) => {
+        if (!logList) return;
         logList.innerHTML = '';
         const now = new Date();
-        for(let i=0; i<3; i++) {
-            const timeStr = new Date(now.getTime() - (i*5*60000)).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            const logItem = `
-                <div class="log-item">
-                    <div class="log-time">${timeStr}</div>
-                    <div class="log-details">
-                        <h4>${students[i].name}</h4>
-                        <p>Authorized - Main Entrance</p>
-                    </div>
-                </div>
-            `;
-            logList.insertAdjacentHTML('beforeend', logItem);
+        
+        try {
+            if (role === 'admin') {
+                // For admin, show recent scans from ALL students
+                const snapshot = await db.collection('activityLogs')
+                    .orderBy('timestamp', 'desc')
+                    .limit(5)
+                    .get();
+
+                if (snapshot.empty) {
+                    // Seed initial logs if empty
+                    const seedLogs = [
+                        { studentName: "Sarah Jenkins", action: "Authorized - Main Entrance", timestamp: firebase.firestore.Timestamp.now() },
+                        { studentName: "Marcus Johnson", action: "Authorized - Main Entrance", timestamp: firebase.firestore.Timestamp.now() },
+                        { studentName: "Emily Chen", action: "Authorized - Library", timestamp: firebase.firestore.Timestamp.now() }
+                    ];
+                    for(const log of seedLogs) {
+                        await db.collection('activityLogs').add(log);
+                    }
+                    return initLogs('admin'); // retry after seed
+                }
+
+                snapshot.forEach(doc => {
+                    const log = doc.data();
+                    const date = log.timestamp ? log.timestamp.toDate() : new Date();
+                    const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    const logItem = `
+                        <div class="log-item">
+                            <div class="log-time">${timeStr}</div>
+                            <div class="log-details">
+                                <h4>${log.studentName}</h4>
+                                <p>${log.action}</p>
+                            </div>
+                        </div>
+                    `;
+                    logList.insertAdjacentHTML('beforeend', logItem);
+                });
+            } else {
+                // Student specific logs
+                const snapshot = await db.collection('activityLogs')
+                    .where('studentName', '==', studentName)
+                    .orderBy('timestamp', 'desc')
+                    .limit(5)
+                    .get();
+
+                snapshot.forEach(doc => {
+                    const log = doc.data();
+                    const date = log.timestamp ? log.timestamp.toDate() : new Date();
+                    const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    const logItem = `
+                        <div class="log-item">
+                            <div class="log-time">${timeStr}</div>
+                            <div class="log-details">
+                                <h4>${studentName}</h4>
+                                <p>${log.action}</p>
+                            </div>
+                        </div>
+                    `;
+                    logList.insertAdjacentHTML('beforeend', logItem);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading logs:', error);
         }
     };
-    initLogs();
+    
+    // Check role and personalize dashboard
+    const initDashboard = async () => {
+        const role = localStorage.getItem('role');
+        const loggedInStr = localStorage.getItem('loggedInStudent');
+        const adminWelcome = document.getElementById('admin-welcome');
 
-    const simulateScan = () => {
-        // Reset state
-        scannerFeed.classList.add('scanning');
-        trackingBox.classList.remove('matched');
-        matchStatus.className = 'match-verifying';
-        matchStatus.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying Identity...';
-        matchedStudent.classList.add('hide');
+        try {
+            if (role === 'student' && loggedInStr) {
+                const student = JSON.parse(loggedInStr);
+                
+                // Fetch latest data from Firestore
+                const studentDoc = await db.collection('students').doc(student.id).get();
+                const latestStudent = studentDoc.exists ? studentDoc.data() : student;
 
-        // Simulate processing time
-        setTimeout(() => {
-            scannerFeed.classList.remove('scanning');
-            trackingBox.classList.add('matched');
-            matchStatus.className = 'match-success';
-            matchStatus.innerHTML = 'Match Found <i class="fa-solid fa-check"></i>';
-            matchedStudent.classList.remove('hide');
+                if(adminWelcome) {
+                    adminWelcome.innerHTML = `<span class="text-glow">Welcome back, ${latestStudent.name.split(' ')[0]}!</span>`;
+                    const welcomeSub = adminWelcome.nextElementSibling;
+                    if(welcomeSub) welcomeSub.innerText = "Here's your academic progress overview.";
+                }
 
-            // Pick random student mock update
-            const randomStudent = students[Math.floor(Math.random() * students.length)];
-            const valueElements = matchedStudent.querySelectorAll('.value');
-            if(valueElements.length > 2) {
-                valueElements[0].innerText = randomStudent.name;
-                valueElements[1].innerText = '#' + randomStudent.id;
-                valueElements[2].innerText = randomStudent.course;
+                if (gpaEl) gpaEl.innerText = parseFloat(latestStudent.gpa || 0).toFixed(2);
+                if (creditsEl) creditsEl.innerText = latestStudent.earnedCredits || 0;
+
+                // Calculate real Attendance percentage
+                try {
+                    const attendanceSnapshot = await db.collection('attendance').where('id', '==', latestStudent.id).get();
+                    const totalDays = 30; // Target days for a semester
+                    const presentDays = attendanceSnapshot.size;
+                    const percent = Math.min(Math.round((presentDays / totalDays) * 100), 100);
+                    if (attendEl) attendEl.innerText = `${percent}%`;
+                } catch (err) {
+                    console.error("Attendance calc error:", err);
+                }
+
+                // Logs are now handled by notifications.js for better synchronization
+            } else if (role === 'admin') {
+                // Default Admin view
+                if(adminWelcome) adminWelcome.innerHTML = `<span class="text-glow">Welcome back, Admin!</span>`;
+                
+                // Admin stats calculation
+                const studentSnapshot = await db.collection('students').get();
+                const totalStudentsEl = document.getElementById('total-students-stat');
+                if (totalStudentsEl) totalStudentsEl.innerText = studentSnapshot.size;
+
+                const todayStr = new Date().toISOString().split('T')[0];
+                const attendanceSnapshot = await db.collection('attendance').where('date', '==', todayStr).get();
+                const totalPresentEl = document.getElementById('total-present-stat');
+                if (totalPresentEl) totalPresentEl.innerText = attendanceSnapshot.size;
+
+                const logsSnapshot = await db.collection('activityLogs').get();
+                const logsEl = document.getElementById('recent-logs-count');
+                if (logsEl) logsEl.innerText = logsSnapshot.size;
+
+                // Logs are now handled by notifications.js for better synchronization
             }
-
-            // After 4 seconds, restart scanning
-            setTimeout(simulateScan, 4000);
-
-        }, 2500); // 2.5 seconds to scan
+        } catch (error) {
+            console.error('Error initializing dashboard:', error);
+        }
     };
 
-    // Start simulation cycle
-    setTimeout(simulateScan, 1000);
-
+    initDashboard();
 });
+

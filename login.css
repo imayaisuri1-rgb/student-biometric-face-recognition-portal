@@ -49,6 +49,7 @@
     margin-bottom: 0.5rem;
     background: linear-gradient(to right, #ffffff, var(--accent-dark));
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -166,7 +167,7 @@
     padding: 0 1rem;
 }
 
-.btn-biometric {
+.btn-QR {
     background: rgba(0, 242, 254, 0.05);
     border: 1px solid var(--accent);
     color: var(--accent);
@@ -182,7 +183,7 @@
     transition: all 0.3s ease;
 }
 
-.btn-biometric:hover {
+.btn-QR:hover {
     background: rgba(0, 242, 254, 0.15);
     box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
 }
@@ -207,6 +208,8 @@
     border-radius: 20px;
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.05);
+    /* Allow scaling without clipping */
+    overflow: visible;
 }
 
 .art-content i {
@@ -226,8 +229,8 @@
     line-height: 1.5;
 }
 
-/* Biometric scanning UI */
-.biometric-login-ui {
+/* QR scanning UI */
+.QR-login-ui {
     position: absolute;
     inset: 0;
     background: var(--bg-dark);
@@ -240,7 +243,7 @@
     transition: opacity 0.5s ease;
 }
 
-.biometric-login-ui.active {
+.QR-login-ui.active {
     opacity: 1;
     pointer-events: auto;
     z-index: 20;
@@ -328,7 +331,7 @@
     transition: opacity 0.5s, border-color 0.3s;
 }
 
-.biometric-login-ui.scanning #login-tracking-box {
+.QR-login-ui.scanning #login-tracking-box {
     opacity: 1;
 }
 
@@ -336,7 +339,7 @@
     opacity: 0;
 }
 
-.biometric-login-ui.scanning #login-scan-line {
+.QR-login-ui.scanning #login-scan-line {
     opacity: 1;
 }
 

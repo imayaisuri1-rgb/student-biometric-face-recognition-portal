@@ -4,10 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Campus Biometric Portal</title>
+    <title>Smart Campus QR Portal</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Include html5-qrcode -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="auth.js"></script>
 </head>
 
 <body>
@@ -15,35 +18,42 @@
         <!-- Sidebar -->
         <aside class="sidebar glass-panel">
             <div class="logo">
-                <div class="logo-icon"><i class="fa-solid fa-expand"></i></div>
-                <h2>Aegis<span>Bio</span></h2>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div class="logo-icon"><i class="fa-solid fa-expand"></i></div>
+                    <h2>Smart<span>QR</span></h2>
+                </div>
+                <div id="sidebar-close" class="mobile-only"
+                    style="cursor: pointer; font-size: 1.2rem; color: var(--text-muted);">
+                    <i class="fa-solid fa-xmark"></i>
+                </div>
             </div>
             <nav class="nav-menu">
                 <a href="#" class="nav-item active">
                     <i class="fa-solid fa-border-all"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="#" class="nav-item">
+                <a href="students.html" class="nav-item">
                     <i class="fa-solid fa-users"></i>
                     <span>Students</span>
                 </a>
-                <a href="#" class="nav-item">
+                <a href="attendance.html" class="nav-item admin-only">
                     <i class="fa-solid fa-calendar-check"></i>
                     <span>Attendance</span>
                 </a>
-                <a href="cameras.html" class="nav-item">
-                    <i class="fa-solid fa-camera"></i>
-                    <span>Cameras</span>
-                </a>
-                <a href="analytics.html" class="nav-item">
+
+                <a href="analytics.html" class="nav-item admin-only">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Analytics</span>
                 </a>
             </nav>
             <div class="sidebar-footer">
-                <a href="#" class="nav-item">
+                <a href="settings.html" class="nav-item">
                     <i class="fa-solid fa-gear"></i>
                     <span>Settings</span>
+                </a>
+                <a href="#" class="nav-item" id="logout-btn" style="color: var(--danger);">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
                 </a>
             </div>
         </aside>
@@ -51,87 +61,102 @@
         <!-- Main Content -->
         <main class="main-content">
             <header class="top-bar">
-                <div class="search-bar glass-panel">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" placeholder="Search students, ID...">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div id="mobile-menu-toggle" class="mobile-only" style="font-size: 1.5rem; cursor: pointer;">
+                        <i class="fa-solid fa-bars"></i>
+                    </div>
+                    <img src="https://d1lmq142maiv1z.cloudfront.net/Untitled_1_01_682429d2a3.svg" alt="Campus Logo"
+                        style="width: auto; height: 100px; filter: drop-shadow(0 0 15px var(--accent)) drop-shadow(0 0 30px var(--accent)); transition: filter 0.3s ease;">
                 </div>
                 <div class="user-profile">
+                    <a href="settings.html" style="text-decoration: none; color: inherit;">
+                        <div class="profile-avatar glass-panel">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span>Admin</span>
+                        </div>
+                    </a>
                     <div class="notifications glass-panel">
                         <i class="fa-regular fa-bell"></i>
-                        <span class="badge">3</span>
-                    </div>
-                    <div class="profile-avatar glass-panel">
-                        <i class="fa-solid fa-user-shield"></i>
-                        <span>Admin</span>
+                        <span class="badge" style="display: none;">0</span>
                     </div>
                 </div>
             </header>
 
             <div class="dashboard-grid">
-                <!-- Live Scan Section -->
-                <section class="live-scan glass-panel">
-                    <div class="section-header">
-                        <h3><i class="fa-solid fa-video text-glow"></i> Live Biometric Terminal</h3>
-                        <span class="status-indicator"><span class="dot pulse"></span> Active</span>
+                <!-- Welcome Banner -->
+                <section class="welcome-banner glass-panel"
+                    style="grid-column: 1 / -1; padding: 2.5rem; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(78, 84, 200, 0.4), var(--bg-dark)); border-radius: 16px; border: 1px solid rgba(0, 242, 254, 0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.3); overflow: hidden; position: relative;">
+                    <div style="position: relative; z-index: 2;">
+                        <div>
+                            <h2 id="admin-welcome" style="font-size: 2.2rem; margin-bottom: 0.5rem;"><span
+                                    class="text-glow">Welcome back, Admin!</span></h2>
+                            <p class="text-muted" style="font-size: 1.1rem;">Here's a quick overview of today's campus
+                                activities.</p>
+                        </div>
                     </div>
-                    <div class="scanner-container">
-                        <div class="scanner-feed">
-                            <img src="scan.png" alt="Live Face Scan Demo" class="feed-image">
-                            <!-- Overlay UI elements -->
-                            <div class="scan-overlay"></div>
-                            <div class="tracking-box">
-                                <div class="corner tl"></div>
-                                <div class="corner tr"></div>
-                                <div class="corner bl"></div>
-                                <div class="corner br"></div>
-                            </div>
-                            <div class="scan-line"></div>
-                        </div>
-                        <div class="scan-info">
-                            <h4 id="match-status" class="match-verifying">Verifying Identity...</h4>
-                            <div class="student-details hide" id="matched-student">
-                                <div class="detail-row">
-                                    <span class="label">Name:</span> <span class="value">Sarah Jenkins</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="label">ID:</span> <span class="value">#SC-2489</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="label">Course:</span> <span class="value">Computer Science</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="label">Confidence:</span> <span class="value text-success">98.7% <i
-                                            class="fa-solid fa-check-circle"></i></span>
-                                </div>
-                            </div>
-                        </div>
+                    <div style="display: flex; gap: 1rem;" class="admin-only desktop-only">
+                        <a href="students.html" class="btn-primary"
+                            style="text-decoration: none; padding: 12px 24px; border-radius: 8px; color: white;"><i
+                                class="fa-solid fa-user-plus"></i> Manage Students</a>
+                        <a href="analytics.html" class="btn-secondary"
+                            style="text-decoration: none; padding: 12px 24px; border-radius: 8px; color: var(--text-main); border: 1px solid var(--primary);"><i
+                                class="fa-solid fa-chart-line"></i> View Reports</a>
                     </div>
                 </section>
 
                 <!-- Stats Section -->
                 <section class="stats-section">
-                    <div class="stat-card glass-panel">
+                    <!-- Admin Stats -->
+                    <div class="stat-card glass-panel admin-only">
                         <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
                         <div class="stat-content">
                             <p>Total Present</p>
-                            <h2>1,428</h2>
-                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> +120 today</span>
+                            <h2 id="total-present-stat">---</h2>
+                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> Live</span>
                         </div>
                     </div>
-                    <div class="stat-card glass-panel">
+                    <div class="stat-card glass-panel admin-only">
                         <div class="stat-icon blue"><i class="fa-solid fa-id-card-clip"></i></div>
                         <div class="stat-content">
-                            <p>Scans Today</p>
-                            <h2>4,592</h2>
-                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> +5.2%</span>
+                            <p>Total Students</p>
+                            <h2 id="total-students-stat">---</h2>
+                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> Active</span>
                         </div>
                     </div>
-                    <div class="stat-card glass-panel">
+                    <div class="stat-card glass-panel admin-only">
                         <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
                         <div class="stat-content">
-                            <p>Auth Failures</p>
-                            <h2>14</h2>
-                            <span class="trend down"><i class="fa-solid fa-arrow-down"></i> -2%</span>
+                            <p>Recent Logs</p>
+                            <h2 id="recent-logs-count">---</h2>
+                            <span class="trend"><i class="fa-solid fa-clock"></i> Today</span>
+                        </div>
+                    </div>
+
+                    <!-- Student Stats -->
+                    <div class="stat-card glass-panel student-only">
+                        <div class="stat-icon blue"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <div class="stat-content">
+                            <p>Cumulative GPA</p>
+                            <h2 id="student-gpa">0.00</h2>
+                            <span class="trend up">Target: 4.0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel student-only">
+                        <div class="stat-icon purple"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="stat-content">
+                            <p>Attendance %</p>
+                            <h2 id="student-attendance">92%</h2>
+                            <span class="trend up">Good Standing</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel student-only">
+                        <div class="stat-icon green"
+                            style="background: rgba(46, 213, 115, 0.2); color: var(--success);"><i
+                                class="fa-solid fa-award"></i></div>
+                        <div class="stat-content">
+                            <p>Credits Earned</p>
+                            <h2 id="student-credits">0</h2>
+                            <span class="trend up">Total: 120</span>
                         </div>
                     </div>
                 </section>
@@ -140,7 +165,6 @@
                 <section class="activity-log glass-panel">
                     <div class="section-header">
                         <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h3>
-                        <button class="btn-text">View All</button>
                     </div>
                     <div class="log-list">
                         <!-- Populated by JS -->
@@ -149,6 +173,16 @@
             </div>
         </main>
     </div>
+    <!-- Firebase SDK (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="theme-switcher.js"></script>
+    <script src="mobile-nav.js"></script>
+    <script src="notifications.js"></script>
+    <script src="global-search.js"></script>
+    <script src="database-sync.js"></script>
     <script src="script.js"></script>
 </body>
 
